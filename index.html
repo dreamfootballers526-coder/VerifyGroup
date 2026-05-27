@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Group  — Precision in Motion</title>
+  <meta name="description" content="Professional racing career and Professional Content Management — bridging simulation, engineering, and reality." />
+
+  <!-- Fonts: Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Custom styles -->
+  <link rel="stylesheet" href="style.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            carbon: '#0a0a0a',
+            'carbon-mid': '#111111',
+            'carbon-light': '#1a1a1a',
+            'carbon-border': '#242424',
+            'accent-red': '#e8001c',
+            'accent-red-dim': '#9b0013',
+            'accent-silver': '#a8a8b3',
+            'accent-white': '#f0f0f0',
+          },
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-carbon text-accent-white font-body antialiased overflow-x-hidden">
+
+  <!-- ═══ CURSOR ═══ -->
+  <div id="cursor" aria-hidden="true"></div>
+  <div id="cursor-follower" aria-hidden="true"></div>
+
+  <!-- ═══ NOISE OVERLAY ═══ -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- ════════════════════════════════════════
+       NAVIGATION
+  ════════════════════════════════════════ -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 nav-glass" role="navigation" aria-label="Main navigation">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 h-16 flex items-center justify-between">
+
+      <!-- Wordmark -->
+      <a href="#" class="font-display font-700 text-base tracking-[0.15em] uppercase text-accent-white hover:text-accent-red transition-colors duration-300 flex items-center gap-3">
+        <span class="logo-mark" aria-hidden="true"></span>
+        Verify Group
+      </a>
+
+      <!-- Desktop nav links -->
+      <ul class="hidden md:flex items-center gap-10" role="list">
+        <li><a href="#racing" class="nav-link font-display text-xs tracking-[0.2em] uppercase text-accent-silver hover:text-accent-white transition-colors duration-300">Racing</a></li>
+        <li><a href="#content" class="nav-link font-display text-xs tracking-[0.2em] uppercase text-accent-silver hover:text-accent-white transition-colors duration-300">Content</a></li>
+        <li><a href="#contact" class="nav-link font-display text-xs tracking-[0.2em] uppercase text-accent-silver hover:text-accent-white transition-colors duration-300">Contact</a></li>
+      </ul>
+
+      <!-- CTA -->
+      <a href="#contact" class="hidden md:inline-flex items-center gap-2 nav-cta font-display text-xs tracking-[0.15em] uppercase px-5 py-2.5 text-accent-white">
+        <span class="w-1.5 h-1.5 rounded-full bg-accent-red pulse-dot"></span>
+        Open to Opportunities
+      </a>
+
+      <!-- Mobile hamburger -->
+      <button id="menu-toggle" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Toggle menu" aria-expanded="false">
+        <span class="hamburger-line w-6 h-px bg-accent-silver"></span>
+        <span class="hamburger-line w-4 h-px bg-accent-silver"></span>
+        <span class="hamburger-line w-6 h-px bg-accent-silver"></span>
+      </button>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="mobile-menu md:hidden" aria-hidden="true">
+      <div class="px-6 py-8 flex flex-col gap-6">
+        <a href="#racing" class="mobile-nav-link font-display text-2xl font-semibold tracking-tight text-accent-white">Racing</a>
+        <a href="#Content" class="mobile-nav-link font-display text-2xl font-semibold tracking-tight text-accent-white">Content</a>
+        <a href="#contact" class="mobile-nav-link font-display text-2xl font-semibold tracking-tight text-accent-white">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+
+  <!-- ════════════════════════════════════════
+       HERO SECTION
+  ════════════════════════════════════════ -->
+  <section id="hero" class="relative min-h-screen flex flex-col justify-end pb-20 lg:pb-28 overflow-hidden">
+
+    <!-- Telemetry grid background -->
+    <div class="hero-grid" aria-hidden="true"></div>
+
+    <!-- Animated speed lines -->
+    <div class="speed-lines" aria-hidden="true">
+      <div class="speed-line"></div>
+      <div class="speed-line"></div>
+      <div class="speed-line"></div>
+      <div class="speed-line"></div>
+      <div class="speed-line"></div>
+    </div>
+
+    <!-- Red accent bar — top -->
+    <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-accent-red to-transparent opacity-60" aria-hidden="true"></div>
+
+    <!-- Large background number -->
+    <div class="hero-bg-number font-display" aria-hidden="true">01</div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 w-full">
+
+      <!-- Eyebrow -->
+      <div id="hero-eyebrow" class="flex items-center gap-4 mb-8 opacity-0">
+        <div class="w-8 h-px bg-accent-red"></div>
+        <span class="font-display text-xs tracking-[0.3em] uppercase text-accent-red">Sim Racing · F4 Pathway · Content Management</span>
+      </div>
+
+      <!-- Main headline -->
+      <h1 id="hero-headline" class="font-display font-800 leading-none tracking-tight mb-6 opacity-0">
+        <span class="hero-line block text-[clamp(3.5rem,10vw,9rem)] text-accent-white">Precision</span>
+        <span class="hero-line hero-line-indent block text-[clamp(3.5rem,10vw,9rem)] text-accent-white">in Motion.</span>
+      </h1>
+
+      <!-- Sub-headline -->
+      <p id="hero-sub" class="font-body font-300 text-accent-silver text-lg lg:text-xl max-w-xl leading-relaxed mb-14 opacity-0">
+        Bridging the gap between simulation,<br class="hidden lg:block" /> engineering, and reality.
+      </p>
+
+      <!-- CTAs -->
+      <div id="hero-ctas" class="flex flex-wrap gap-4 opacity-0">
+        <a href="#racing" class="btn-primary font-display text-sm tracking-[0.15em] uppercase px-8 py-4 inline-flex items-center gap-3">
+          View Career
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+        </a>
+        <a href="#engineering" class="btn-secondary font-display text-sm tracking-[0.15em] uppercase px-8 py-4 inline-flex items-center gap-3">
+          Explore Verify Group By Kundan Singh
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+        </a>
+      </div>
+
+      <!-- Telemetry strip -->
+      <div id="hero-telemetry" class="mt-20 pt-8 border-t border-carbon-border flex flex-wrap gap-10 opacity-0">
+        <div class="telemetry-item">
+          <span class="font-display text-[clamp(1.8rem,4vw,3rem)] font-700 text-accent-white tabular-nums" data-count="72">0</span>
+          <span class="font-body text-xs text-accent-silver tracking-widest uppercase mt-1 block">Virtual Podiums</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="font-display text-[clamp(1.8rem,4vw,3rem)] font-700 text-accent-white tabular-nums" data-count="4">0</span>
+          <span class="font-body text-xs text-accent-silver tracking-widest uppercase mt-1 block">Virtual Championships</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="font-display text-[clamp(1.8rem,4vw,3rem)] font-700 text-accent-white tabular-nums" data-count="1200">0</span>
+          <span class="font-body text-xs text-accent-silver tracking-widest uppercase mt-1 block">Sim Hours</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll cue -->
+    <div class="absolute bottom-8 right-6 lg:right-12 flex flex-col items-center gap-2 opacity-40" aria-hidden="true">
+      <span class="font-display text-[0.6rem] tracking-[0.3em] uppercase text-accent-silver rotate-90 origin-center translate-y-6">Scroll</span>
+      <div class="scroll-indicator w-px h-12 bg-gradient-to-b from-transparent to-accent-silver"></div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════
+       RACING SECTION
+  ════════════════════════════════════════ -->
+  <section id="racing" class="relative py-32 lg:py-40 overflow-hidden">
+
+    <div class="section-line-left" aria-hidden="true"></div>
+
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+
+      <!-- Section header -->
+      <div class="reveal-block mb-20">
+        <div class="flex items-center gap-4 mb-5">
+          <span class="font-display text-xs tracking-[0.3em] uppercase text-accent-red">01 / Racing</span>
+          <div class="flex-1 h-px bg-carbon-border max-w-[120px]"></div>
+        </div>
+        <h2 class="font-display font-700 text-[clamp(2.5rem,6vw,5.5rem)] leading-none tracking-tight text-accent-white">
+          Built for<br /><em class="italic font-400 text-accent-silver">the limit.</em>
+        </h2>
+      </div>
+
+      <!-- Cards grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        <!-- Card 1 -->
+        <div class="reveal-card racing-card col-span-1 lg:col-span-2 p-8 lg:p-10 relative overflow-hidden group">
+          <div class="card-glow-red" aria-hidden="true"></div>
+          <div class="relative z-10">
+            <span class="font-display text-[0.65rem] tracking-[0.3em] uppercase text-accent-red mb-6 block">Sim Racing</span>
+            <h3 class="font-display font-600 text-2xl lg:text-3xl text-accent-white mb-4 leading-snug">Competing at the highest<br />level of virtual motorsport</h3>
+            <p class="font-body font-300 text-accent-silver text-sm leading-relaxed max-w-md">iRacing , Assetto Corsa Competizione, Assetto Corsa  — building racecraft, data analysis skills, and consistency under pressure that translates to real-world circuits.</p>
+            <div class="mt-8 flex gap-3 flex-wrap">
+              <span class="tag">iRacing</span>
+              <span class="tag">ACC </span>
+              <span class="tag">Assetto Corsa</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="reveal-card racing-card p-8 relative overflow-hidden group">
+          <div class="card-glow-white" aria-hidden="true"></div>
+          <div class="relative z-10">
+            <span class="font-display text-[0.65rem] tracking-[0.3em] uppercase text-accent-silver mb-6 block">Pathway</span>
+            <h3 class="font-display font-600 text-xl text-accent-white mb-4 leading-snug">Formula 4<br />Progression</h3>
+            <p class="font-body font-300 text-accent-silver text-sm leading-relaxed">Structured program targeting single-seater entry via regional F4 championships. Sim Racing to car transition in active development.</p>
+            <div class="mt-6 progress-bar-wrap">
+              <div class="flex justify-between mb-2">
+                <span class="font-display text-[0.6rem] tracking-widest uppercase text-accent-silver">Progression to Formula 4</span>
+                <span class="font-display text-[0.6rem] tracking-widest uppercase text-accent-red">59%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="--fill: 59%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="reveal-card racing-card p-8 relative overflow-hidden group">
+          <div class="card-glow-white" aria-hidden="true"></div>
+          <div class="relative z-10">
+            <span class="font-display text-[0.65rem] tracking-[0.3em] uppercase text-accent-silver mb-6 block">Data</span>
+            <h3 class="font-display font-600 text-xl text-accent-white mb-4 leading-snug">Telemetry &amp;<br />Analysis</h3>
+            <p class="font-body font-300 text-accent-silver text-sm leading-relaxed">Lap delta, brake trace, and throttle overlap analysis. Motec i2, AiM RaceStudio proficiency for extracting every tenth.</p>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="reveal-card racing-card col-span-1 md:col-span-2 p-8 lg:p-10 relative overflow-hidden group flex flex-col md:flex-row gap-8">
+          <div class="card-glow-red" aria-hidden="true"></div>
+          <div class="relative z-10 flex-1">
+            <span class="font-display text-[0.65rem] tracking-[0.3em] uppercase text-accent-red mb-6 block">Physical</span>
+            <h3 class="font-display font-600 text-2xl text-accent-white mb-4 leading-snug">Race Fitness Protocol</h3>
+            <p class="font-body font-300 text-accent-silver text-sm leading-relaxed max-w-md">Neck conditioning, cardiovascular endurance, and reaction training programmes tailored to single-seater G-force demands.</p>
+          </div>
+          <div class="relative z-10 flex items-end">
+            <div class="metric-grid">
+              <div class="metric"><span class="val">0.3s</span><span class="lbl">Avg Reaction</span></div>
+              <div class="metric"><span class="val">3G+</span><span class="lbl">G-load Ready</span></div>
+              <div class="metric"><span class="val">160+</span><span class="lbl">BPM Sustained</span></div>
+              <div class="metric"><span class="val">180+</span><span class="lbl">KMP/H</span></div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════
+       Content Management / Creativity
+  ════════════════════════════════════════ -->
+  <section id="engineering" class="relative py-32 lg:py-40 overflow-hidden">
+
+    <!-- Red accent stripe -->
+    <div class="absolute left-0 top-1/2 -translate-y-1/2 w-px h-64 bg-gradient-to-b from-transparent via-accent-red to-transparent opacity-30" aria-hidden="true"></div>
+
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+
+      <div class="reveal-block mb-20">
+        <div class="flex items-center gap-4 mb-5">
+          <span class="font-display text-xs tracking-[0.3em] uppercase text-accent-red">02 / Content</span>
+          <div class="flex-1 h-px bg-carbon-border max-w-[120px]"></div>
+        </div>
+        <h2 class="font-display font-700 text-[clamp(2.5rem,6vw,5.5rem)] leading-none tracking-tight text-accent-white">
+          Verify<br /><em class="italic font-400 text-accent-silver">Group. By Kundan Singh</em>
+        </h2>
+      </div>
+
+      <!-- Two-column feature layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+
+        <!-- Left: Main feature -->
+        <div class="reveal-card monocoque-hero-card p-10 lg:p-14 relative overflow-hidden row-span-2 flex flex-col justify-between min-h-[480px]">
+          <div class="monocoque-bg-text" aria-hidden="true">MC</div>
+          <div class="relative z-10">
+            <div class="monocoque-badge mb-8">
+              <span class="font-display text-[0.6rem] tracking-[0.25em] uppercase text-accent-red">About us</span>
+            </div>
+            <h3 class="font-display font-700 text-3xl lg:text-4xl text-accent-white mb-6 leading-tight">Where motorsports meets it's Audience.</h3>
+            <p class="font-body font-300 text-accent-silver leading-relaxed max-w-sm">Verify Group is an elite digital content powerhouse that operates at the absolute limit of the social media industry. They bridge the gap between high-octane track action and raw fan culture, delivering premium, viral content that sets the standard for the global motorsport community </p>
+          </div>
+          <div class="relative z-10 mt-10">
+            <a href="#contact" class="btn-primary-sm font-display text-xs tracking-[0.2em] uppercase px-6 py-3 inline-flex items-center gap-2">
+              Learn More
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right top -->
+        <div class="reveal-card engineering-card p-8 relative overflow-hidden group">
+          <span class="font-display text-[0.65rem] tracking-[0.3em] uppercase text-accent-red mb-5 block">Our Platforms</span>
+          <h3 class="font-display font-600 text-xl text-accent-white mb-3">Social Media</h3>
+          <p class="font-body font-300 text-accent-silver text-sm leading-relaxed">Verify Group Has Stretched it's reach to many platforms from Instagram to Youtube , targetting audience of every niche</p>
+        </div>
+
+        <!-- Right bottom -->
+        <div class="reveal-card engineering-card p-8 relative overflow-hidden group">
+          <span class="font-display text-[0.65rem] tracking-[0.3em] uppercase text-accent-silver mb-5 block">Analytics Layer</span>
+          <h3 class="font-display font-600 text-xl text-accent-white mb-3">Marketing And Content Relevence</h3>
+          <p class="font-body font-300 text-accent-silver text-sm leading-relaxed">Trained Professionals analysing latest market trends to create the best and the most relevent content to stimulate growth.</p>
+        </div>
+
+      </div>
+
+      <!-- Tech stack strip -->
+      <div class="reveal-card tech-strip p-6 lg:p-8 flex flex-wrap items-center gap-6 lg:gap-12">
+        <span class="font-display text-[0.65rem] tracking-[0.3em] uppercase text-accent-silver whitespace-nowrap">Tech Stack</span>
+        <div class="flex-1 h-px bg-carbon-border hidden lg:block"></div>
+        <div class="flex flex-wrap gap-4">
+          <span class="tech-pill">Python</span>
+          <span class="tech-pill">Java Script</span>
+          <span class="tech-pill">Html</span>
+          <span class="tech-pill">Davinci Resolve</span>
+          <span class="tech-pill">After Effects</span>
+          <span class="tech-pill">Vegas Pro</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════
+       CONTACT SECTION
+  ════════════════════════════════════════ -->
+  <section id="contact" class="relative py-32 lg:py-40 overflow-hidden">
+
+    <div class="contact-bg-gradient" aria-hidden="true"></div>
+
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
+
+      <div class="reveal-block text-center max-w-3xl mx-auto">
+        <div class="flex items-center justify-center gap-4 mb-8">
+          <div class="h-px bg-carbon-border w-16"></div>
+          <span class="font-display text-xs tracking-[0.3em] uppercase text-accent-red">03 / Contact</span>
+          <div class="h-px bg-carbon-border w-16"></div>
+        </div>
+        <h2 class="font-display font-700 text-[clamp(2.5rem,7vw,6rem)] leading-none tracking-tight text-accent-white mb-6">
+          Let's build<br /><em class="italic font-400 text-accent-silver">something fast.</em>
+        </h2>
+        <p class="font-body font-300 text-accent-silver text-lg leading-relaxed mb-14">
+          Whether you're a team principal, engineer, investor, or fellow driver — let's connect and push the limits together.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+          <a href="mailto:K58racing@gmail.com" class="btn-primary font-display text-sm tracking-[0.15em] uppercase px-10 py-4 inline-flex items-center justify-center gap-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"/></svg>
+            Send a Message!
+          </a>
+          <a href="https://www.instagram.com/kun1danf4/" target="_blank" rel="noopener noreferrer" class="btn-secondary font-display text-sm tracking-[0.15em] uppercase px-10 py-4 inline-flex items-center justify-center gap-3">
+            Instagram Profile
+          </a>
+        </div>
+
+        <!-- Contact info strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-px bg-carbon-border rounded-sm overflow-hidden">
+          <div class="bg-carbon-mid p-6 text-center">
+            <span class="font-display text-[0.6rem] tracking-[0.25em] uppercase text-accent-silver block mb-2">Email</span>
+            <span class="font-body text-sm text-accent-white">k58racing@gmail.com</span>
+          </div>
+          <div class="bg-carbon-mid p-6 text-center">
+            <span class="font-display text-[0.6rem] tracking-[0.25em] uppercase text-accent-silver block mb-2">Location</span>
+            <span class="font-body text-sm text-accent-white">Gurugram · Haryana</span>
+          </div>
+          <div class="bg-carbon-mid p-6 text-center">
+            <span class="font-display text-[0.6rem] tracking-[0.25em] uppercase text-accent-silver block mb-2">Status</span>
+            <span class="font-body text-sm text-accent-white flex items-center justify-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-accent-red pulse-dot inline-block"></span>
+              Open to Opportunities
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════
+       FOOTER
+  ════════════════════════════════════════ -->
+  <footer class="border-t border-carbon-border py-8">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <span class="font-display text-xs tracking-[0.2em] uppercase text-accent-silver">© 2026 Verify Group by Kundan Singh — verifygroup.xyz</span>
+      <span class="font-display text-xs tracking-[0.2em] uppercase text-accent-silver">Precision · Content · Speed</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
